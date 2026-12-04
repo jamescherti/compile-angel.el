@@ -108,10 +108,7 @@
   "Obsolete. Use `compile-angel-excluded-path-suffixes' instead.")
 
 (defcustom compile-angel-excluded-path-suffixes
-  (delq nil (list "-loaddefs.el"
-                  "-autoloads.el"
-                  "-pkg.el"          ; Straight (package metadata)
-                  "/loaddefs.el"
+  (delq nil (list "-pkg.el"          ; Straight (package metadata)
                   "/.dir-locals.el"
                   "/lisp/org/org-version.el"
                   "/lisp/cus-load.el"
@@ -608,7 +605,7 @@ Return non-nil if the file should be ignored, nil otherwise."
                           (string-match-p regex el-file))
                         compile-angel-excluded-path-regexps)))
     (compile-angel--debug-message
-      "SKIP (.el file excluded with a regex): %s" el-file)
+     "SKIP (.el file excluded with a regex): %s" el-file)
     t))
 
 (defun compile-angel--elisp-native-compiled-p (el-file &optional eln-file)
@@ -659,44 +656,44 @@ and its `preloaded' subdirectories."
 EL-FILE is the path to the Emacs Lisp source file to compile."
   (if (not compile-angel--native-comp-available)
       (compile-angel--debug-message
-        "Native-compilation ignored (native-comp unavailable): %s" el-file)
+       "Native-compilation ignored (native-comp unavailable): %s" el-file)
     (compile-angel--with-fast-file-ops
-      (let* ((eln-file (and (fboundp 'comp-el-to-eln-filename)
-                            (comp-el-to-eln-filename el-file))))
-        (cond
-         ((compile-angel--elisp-native-compiled-p el-file eln-file)
-          (compile-angel--debug-message
-            "Native-compilation ignored (up-to-date): %s" el-file))
+     (let* ((eln-file (and (fboundp 'comp-el-to-eln-filename)
+                           (comp-el-to-eln-filename el-file))))
+       (cond
+        ((compile-angel--elisp-native-compiled-p el-file eln-file)
+         (compile-angel--debug-message
+          "Native-compilation ignored (up-to-date): %s" el-file))
 
-         (t
-          (let ((inhibit-message (not (or compile-angel-verbose
-                                          compile-angel-debug)))
-                ;; Let-bind `native-comp-async-report-warnings-errors' to
-                ;; 'silent inside your compilation function to force the
-                ;; compiler to log errors silently in the background without
-                ;; stealing focus.
-                (native-comp-async-report-warnings-errors 'silent))
-            (when (fboundp 'native-compile-async)
-              (when (and eln-file
-                         compile-angel-reload-compiled-version)
-                (puthash eln-file el-file
-                         compile-angel--reload-after-native-compile))
+        (t
+         (let ((inhibit-message (not (or compile-angel-verbose
+                                         compile-angel-debug)))
+               ;; Let-bind `native-comp-async-report-warnings-errors' to
+               ;; 'silent inside your compilation function to force the
+               ;; compiler to log errors silently in the background without
+               ;; stealing focus.
+               (native-comp-async-report-warnings-errors 'silent))
+           (when (fboundp 'native-compile-async)
+             (when (and eln-file
+                        compile-angel-reload-compiled-version)
+               (puthash eln-file el-file
+                        compile-angel--reload-after-native-compile))
 
-              (if (and (bound-and-true-p comp-async-compilations)
-                       (hash-table-p comp-async-compilations)
-                       (gethash el-file comp-async-compilations))
-                  (compile-angel--debug-message
-                    "Native-compilation ignored (Already in the queue): %s"
-                    el-file)
-                (progn
-                  (compile-angel--verbose-message
-                    "Async native-compilation: %s"
-                    (abbreviate-file-name el-file))
-                  (native-compile-async
-                   el-file
-                   nil
-                   (when compile-angel-native-compile-load
-                     'late))))))))))))
+             (if (and (bound-and-true-p comp-async-compilations)
+                      (hash-table-p comp-async-compilations)
+                      (gethash el-file comp-async-compilations))
+                 (compile-angel--debug-message
+                  "Native-compilation ignored (Already in the queue): %s"
+                  el-file)
+               (progn
+                 (compile-angel--verbose-message
+                  "Async native-compilation: %s"
+                  (abbreviate-file-name el-file))
+                 (native-compile-async
+                  el-file
+                  nil
+                  (when compile-angel-native-compile-load
+                    'late))))))))))))
 
 (defun compile-angel--delete-stale-elc-file-maybe (el-file elc-file
                                                            &optional force)
@@ -726,7 +723,7 @@ Return the byte compile result."
   (cond
    ((not (file-newer-than-file-p el-file elc-file))
     (compile-angel--debug-message
-      "Byte-compilation ignored (up-to-date): %s" el-file)
+     "Byte-compilation ignored (up-to-date): %s" el-file)
     'byte-compile-up-to-date)
 
    (t
@@ -749,14 +746,14 @@ Return the byte compile result."
               (permission-denied
                (progn
                  (compile-angel--debug-message
-                   "Byte-compilation ignored: Permission denied: %s"
-                   (error-message-string err))
+                  "Byte-compilation ignored: Permission denied: %s"
+                  (error-message-string err))
                  ;; Try to native compile
                  'byte-compile-exception-error))
               (error
                (compile-angel--debug-message
-                 "Byte-compilation ignored: Error: %s"
-                 (error-message-string err))
+                "Byte-compilation ignored: Error: %s"
+                (error-message-string err))
                ;; Do not native compile
                nil))))
       byte-compile-result))))
@@ -770,12 +767,12 @@ FEATURE is a symbol representing the feature being loaded."
   (cond
    ((not el-file)
     (compile-angel--debug-message
-      "SKIP (el-file is nil): %s | %s" el-file feature)
+     "SKIP (el-file is nil): %s | %s" el-file feature)
     nil)
 
    ((not (compile-angel--is-el-file el-file))
     (compile-angel--debug-message
-      "SKIP (Does not end with the .el): %s | %s" el-file feature)
+     "SKIP (Does not end with the .el): %s | %s" el-file feature)
     nil)
 
    (t
@@ -784,8 +781,8 @@ FEATURE is a symbol representing the feature being loaded."
                                (funcall compile-angel-predicate-function
                                         el-file)))
                           (compile-angel--debug-message
-                            "PREDICATE function returned %s: %s | %s"
-                            predicate-decision el-file feature)
+                           "PREDICATE function returned %s: %s | %s"
+                           predicate-decision el-file feature)
                           predicate-decision)
                       t)))
       (when (and (not (eq decision t)) ; t = :continue
@@ -817,20 +814,16 @@ FEATURE is a symbol representing the feature being loaded."
        ((or (not decision)
             (eq decision :ignore))  ; nil = :ignore
         (compile-angel--debug-message
-          "SKIP (Predicate function returned %s): %s | %s"
-          decision el-file feature)
+         "SKIP (Predicate function returned %s): %s | %s"
+         decision el-file feature)
         nil)
 
-       ;; Exclude features ending with -autoloads
        ((and feature
-             (or (eq feature 'loaddefs)
-                 (let ((feature (symbol-name feature)))
-                   (or (string-suffix-p "-autoloads" feature)
-                       (string-suffix-p "-pkg" feature)
-                       (string-suffix-p "-loaddefs" feature)))))
+             (or (let ((feature (symbol-name feature)))
+                   (string-suffix-p "-pkg" feature))))
         (compile-angel--debug-message
-          "SKIP (Feature ends with -autoloads/-pkg/-loaddefs): %s | %s"
-          el-file feature)
+         "SKIP (Feature ends with -pkg): %s | %s"
+         el-file feature)
         nil)
 
        ;; Exclude Emacs Lisp Directory
@@ -839,8 +832,8 @@ FEATURE is a symbol representing the feature being loaded."
              (string-prefix-p compile-angel--lisp-directory
                               el-file-truename))
         (compile-angel--debug-message
-          "SKIP (Emacs Lisp directory): %s | %s"
-          el-file feature)
+         "SKIP (Emacs Lisp directory): %s | %s"
+         el-file feature)
         nil)
 
        ;; This is specific to Doom Emacs: It ensures that the Doom Emacs user
@@ -859,8 +852,8 @@ FEATURE is a symbol representing the feature being loaded."
                       (string-prefix-p compile-angel--doom-modules-dir
                                        el-file-truename))))
         (compile-angel--debug-message
-          "SKIP (Doom Emacs modules/emacs/user directory): %s | %s"
-          el-file feature)
+         "SKIP (Doom Emacs modules/emacs/user directory): %s | %s"
+         el-file feature)
         nil)
 
        ;; :continue starts here:
@@ -873,8 +866,8 @@ FEATURE is a symbol representing the feature being loaded."
 
        (t
         (compile-angel--debug-message
-          "SKIP (Predicate function returned an unusual value: %s): %s | %s"
-          decision el-file feature)
+         "SKIP (Predicate function returned an unusual value: %s): %s | %s"
+         decision el-file feature)
         t))))))
 
 (defun compile-angel--compile-elisp (el-file
@@ -884,155 +877,155 @@ When NOERROR is non-nil, suppress warnings if the file is absent.
 When DO-BYTE is non-nil, byte compile.
 When DO-NATIVE is non-nil, native compile."
   (compile-angel--with-fast-file-ops
-    (let* ((elc-file (funcall (if (bound-and-true-p
-                                   byte-compile-dest-file-function)
-                                  byte-compile-dest-file-function
-                                #'byte-compile-dest-file)
-                              el-file))
-           (decision-native-compile nil)
-           (el-file-truename (compile-angel--file-truename el-file))
-           (compile-angel--native-compile-when-jit-enabled
-            compile-angel--native-compile-when-jit-enabled)
-           no-byte-compile-defined)
-      (cond
-       ((not elc-file)
-        (unless noerror
-          (message "[compile-angel] Warning: The file is not an .el file: %s"
-                   el-file)))
+   (let* ((elc-file (funcall (if (bound-and-true-p
+                                  byte-compile-dest-file-function)
+                                 byte-compile-dest-file-function
+                               #'byte-compile-dest-file)
+                             el-file))
+          (decision-native-compile nil)
+          (el-file-truename (compile-angel--file-truename el-file))
+          (compile-angel--native-compile-when-jit-enabled
+           compile-angel--native-compile-when-jit-enabled)
+          no-byte-compile-defined)
+     (cond
+      ((not elc-file)
+       (unless noerror
+         (message "[compile-angel] Warning: The file is not an .el file: %s"
+                  el-file)))
 
-       ;; TODO: This check may be redundant, as both `byte-compile-file' and
-       ;; `native-compile' already verify that the file exists before attempting
-       ;; compilation.
-       ((not (file-readable-p el-file))
-        (unless noerror
-          (message "[compile-angel] Warning: The file does not exist: %s"
-                   el-file)))
+      ;; TODO: This check may be redundant, as both `byte-compile-file' and
+      ;; `native-compile' already verify that the file exists before attempting
+      ;; compilation.
+      ((not (file-readable-p el-file))
+       (unless noerror
+         (message "[compile-angel] Warning: The file does not exist: %s"
+                  el-file)))
 
-       (t
-        (cond
-         ;; no-byte-compile: t
-         ((not (and compile-angel-enable-byte-compile do-byte))
-          (when (and compile-angel-enable-native-compile do-native)
-            ;; Disable native compilation when no-byte-compile is set to t
-            (if (compile-angel--no-byte-compile-p el-file)
-                (progn
-                  ;; No byte compile
-                  ;; TODO: Does no byte compile count = native compile?
-                  (setq decision-native-compile nil)
-                  (puthash el-file-truename t
-                           compile-angel--no-byte-compile-files-list)
-                  (setq no-byte-compile-defined t)
+      (t
+       (cond
+        ;; no-byte-compile: t
+        ((not (and compile-angel-enable-byte-compile do-byte))
+         (when (and compile-angel-enable-native-compile do-native)
+           ;; Disable native compilation when no-byte-compile is set to t
+           (if (compile-angel--no-byte-compile-p el-file)
+               (progn
+                 ;; No byte compile
+                 ;; TODO: Does no byte compile count = native compile?
+                 (setq decision-native-compile nil)
+                 (puthash el-file-truename t
+                          compile-angel--no-byte-compile-files-list)
+                 (setq no-byte-compile-defined t)
 
-                  (compile-angel--delete-stale-elc-file-maybe
-                   el-file elc-file :force)
+                 (compile-angel--delete-stale-elc-file-maybe
+                  el-file elc-file :force)
 
-                  (compile-angel--debug-message
-                    "Native-compilation ignored (no-byte-compile): %s"
-                    el-file))
-              ;; Native compile
-              (setq decision-native-compile t)
+                 (compile-angel--debug-message
+                  "Native-compilation ignored (no-byte-compile): %s"
+                  el-file))
+             ;; Native compile
+             (setq decision-native-compile t)
 
-              ;; Ensure the files are native compiled, as JIT compilation
-              ;; depends on the presence of .elc files.
-              (setq compile-angel--native-compile-when-jit-enabled t))))
+             ;; Ensure the files are native compiled, as JIT compilation
+             ;; depends on the presence of .elc files.
+             (setq compile-angel--native-compile-when-jit-enabled t))))
 
-         ;; Byte-compile Enabled
-         ((and (and compile-angel-enable-byte-compile do-byte)
-               (file-writable-p elc-file))
-          ;; Byte-compile
-          (let ((byte-compile-result (compile-angel--byte-compile el-file
-                                                                  elc-file)))
-            (cond
-             ((eq byte-compile-result 'byte-compile-up-to-date)
-              ;; Even if the .elc file is up to date, the native-compiled
-              ;; version may be absent
-              (setq decision-native-compile
-                    (and compile-angel-enable-native-compile do-native)))
+        ;; Byte-compile Enabled
+        ((and (and compile-angel-enable-byte-compile do-byte)
+              (file-writable-p elc-file))
+         ;; Byte-compile
+         (let ((byte-compile-result (compile-angel--byte-compile el-file
+                                                                 elc-file)))
+           (cond
+            ((eq byte-compile-result 'byte-compile-up-to-date)
+             ;; Even if the .elc file is up to date, the native-compiled
+             ;; version may be absent
+             (setq decision-native-compile
+                   (and compile-angel-enable-native-compile do-native)))
 
-             ((eq byte-compile-result 'byte-compile-exception-error)
-              ;; An exception does not necessarily indicate that the file cannot
-              ;; be natively compiled
-              (setq decision-native-compile
-                    (and compile-angel-enable-native-compile do-native)))
+            ((eq byte-compile-result 'byte-compile-exception-error)
+             ;; An exception does not necessarily indicate that the file cannot
+             ;; be natively compiled
+             (setq decision-native-compile
+                   (and compile-angel-enable-native-compile do-native)))
 
-             ((eq byte-compile-result 'no-byte-compile)
-              (setq no-byte-compile-defined t)
-              (puthash el-file-truename t
-                       compile-angel--no-byte-compile-files-list)
-              (compile-angel--debug-message
-                "Byte-compilation Ignore (no-byte-compile): %s"
-                (abbreviate-file-name el-file))
-              ;; TODO: Does no byte compile count = no native compile?
-              (setq decision-native-compile nil))
+            ((eq byte-compile-result 'no-byte-compile)
+             (setq no-byte-compile-defined t)
+             (puthash el-file-truename t
+                      compile-angel--no-byte-compile-files-list)
+             (compile-angel--debug-message
+              "Byte-compilation Ignore (no-byte-compile): %s"
+              (abbreviate-file-name el-file))
+             ;; TODO: Does no byte compile count = no native compile?
+             (setq decision-native-compile nil))
 
-             ((not byte-compile-result)
-              (compile-angel--verbose-message "Byte-compilation error: %s"
-                                              (abbreviate-file-name el-file))
-              (setq decision-native-compile nil))
+            ((not byte-compile-result)
+             (compile-angel--verbose-message "Byte-compilation error: %s"
+                                             (abbreviate-file-name el-file))
+             (setq decision-native-compile nil))
 
-             ((eq byte-compile-result t)
-              (compile-angel--verbose-message
-                "Byte-compilation successful: %s"
-                (abbreviate-file-name el-file))
-              (setq decision-native-compile
-                    (and compile-angel-enable-native-compile do-native)))
+            ((eq byte-compile-result t)
+             (compile-angel--verbose-message
+              "Byte-compilation successful: %s"
+              (abbreviate-file-name el-file))
+             (setq decision-native-compile
+                   (and compile-angel-enable-native-compile do-native)))
 
-             (t
-              (error
-               "Invalid value returned by compile-angel--byte-compile")))))
+            (t
+             (error
+              "Invalid value returned by compile-angel--byte-compile")))))
 
-         ;; .elc not writable
-         (t
-          ;; Loading an .el file with no-byte-compile: t from a read-only
-          ;; directory (such as /usr/share/emacs, a system package directory, or
-          ;; a Nix store path) when compile-angel-enable-byte-compile and
-          ;; compile-angel-enable-native-compile are non-nil.
-          (if (and compile-angel-enable-native-compile
-                   do-native
-                   (compile-angel--no-byte-compile-p el-file))
-              (progn
-                ;; Files explicitly marked no-byte-compile: t should not be
-                ;; queued for asynchronous native compilation.
-                (setq decision-native-compile nil
-                      no-byte-compile-defined t)
-                (puthash el-file-truename t
-                         compile-angel--no-byte-compile-files-list)
-                (compile-angel--debug-message
-                  "Byte/Native-compilation ignored (not writable, no-byte-compile): %s"
-                  elc-file))
-            (setq decision-native-compile
-                  (and compile-angel-enable-native-compile do-native))
-            (compile-angel--debug-message
-              "Byte-compilation ignored (not writable)%s: %s"
-              (if decision-native-compile
-                  ". Native-compilation only"
-                "")
-              elc-file))))
+        ;; .elc not writable
+        (t
+         ;; Loading an .el file with no-byte-compile: t from a read-only
+         ;; directory (such as /usr/share/emacs, a system package directory, or
+         ;; a Nix store path) when compile-angel-enable-byte-compile and
+         ;; compile-angel-enable-native-compile are non-nil.
+         (if (and compile-angel-enable-native-compile
+                  do-native
+                  (compile-angel--no-byte-compile-p el-file))
+             (progn
+               ;; Files explicitly marked no-byte-compile: t should not be
+               ;; queued for asynchronous native compilation.
+               (setq decision-native-compile nil
+                     no-byte-compile-defined t)
+               (puthash el-file-truename t
+                        compile-angel--no-byte-compile-files-list)
+               (compile-angel--debug-message
+                "Byte/Native-compilation ignored (not writable, no-byte-compile): %s"
+                elc-file))
+           (setq decision-native-compile
+                 (and compile-angel-enable-native-compile do-native))
+           (compile-angel--debug-message
+            "Byte-compilation ignored (not writable)%s: %s"
+            (if decision-native-compile
+                ". Native-compilation only"
+              "")
+            elc-file))))
 
-        ;; Defer only approved native compilation so the completion hook cannot
-        ;; override byte-only requests or retry failed byte compilation.
-        (when (and decision-native-compile
-                   compile-angel-defer-native-compile-to-jit
-                   (not compile-angel--native-compile-when-jit-enabled)
-                   ;; Jit is enabled
-                   (or (bound-and-true-p native-comp-jit-compilation)
-                       (bound-and-true-p native-comp-deferred-compilation)))
-          ;; Do not native-compile. Let the JIT compiler do it.
-          (setq decision-native-compile nil)
+       ;; Defer only approved native compilation so the completion hook cannot
+       ;; override byte-only requests or retry failed byte compilation.
+       (when (and decision-native-compile
+                  compile-angel-defer-native-compile-to-jit
+                  (not compile-angel--native-compile-when-jit-enabled)
+                  ;; Jit is enabled
+                  (or (bound-and-true-p native-comp-jit-compilation)
+                      (bound-and-true-p native-comp-deferred-compilation)))
+         ;; Do not native-compile. Let the JIT compiler do it.
+         (setq decision-native-compile nil)
 
-          ;; Properly record and report explicit skip definitions
-          (if no-byte-compile-defined
-              (compile-angel--debug-message
-                "Native-compilation ignored (File explicitly requests no-byte-compile): %s"
-                el-file)
-            (puthash el-file t compile-angel--list-jit-native-compiled-files)
-            (compile-angel--debug-message
-              "Native-compilation ignored (JIT compilation will do it): %s"
-              el-file)))
+         ;; Properly record and report explicit skip definitions
+         (if no-byte-compile-defined
+             (compile-angel--debug-message
+              "Native-compilation ignored (File explicitly requests no-byte-compile): %s"
+              el-file)
+           (puthash el-file t compile-angel--list-jit-native-compiled-files)
+           (compile-angel--debug-message
+            "Native-compilation ignored (JIT compilation will do it): %s"
+            el-file)))
 
-        (when (and compile-angel-enable-native-compile
-                   decision-native-compile)
-          (compile-angel--native-compile-maybe el-file)))))))
+       (when (and compile-angel-enable-native-compile
+                  decision-native-compile)
+         (compile-angel--native-compile-maybe el-file)))))))
 
 (defun compile-angel--check-parens ()
   "Check for unbalanced parentheses in the current buffer.
@@ -1052,8 +1045,8 @@ detected, it raises an error and returns nil."
     (scan-error
      (let ((char (nth 2 data)))
        (compile-angel--debug-message
-         "SKIP compile-angel--compile-on-save (Unmatched parenthesis): %s"
-         (buffer-file-name (buffer-base-buffer)))
+        "SKIP compile-angel--compile-on-save (Unmatched parenthesis): %s"
+        (buffer-file-name (buffer-base-buffer)))
        (message
         (concat "[compile-angel] Compilation aborted: Unmatched bracket or "
                 "quote in line %s, column %s in %s")
@@ -1098,8 +1091,8 @@ For other types, return nil and log a debug message."
 
    (t
     (compile-angel--debug-message
-      "ISSUE: UNSUPPORTED Feature: Not a symbol or string: %s (type: %s)"
-      feature (type-of feature))
+     "ISSUE: UNSUPPORTED Feature: Not a symbol or string: %s (type: %s)"
+     feature (type-of feature))
     nil)))
 
 (defun compile-angel--feature-el-file-from-load-history (feature-name)
@@ -1130,38 +1123,38 @@ If NOSUFFIX is non-nil, use `load-file-rep-suffixes' instead of
 `compile-angel--el-file-extensions'."
   (when feature-or-file
     (compile-angel--with-fast-file-ops
-      (if (not compile-angel-cache-locate-file)
-          (locate-file feature-or-file
-                       load-path
-                       (if nosuffix
-                           load-file-rep-suffixes
-                         compile-angel--el-file-extensions))
-        ;; Cache Invalidation: Safely check if `load-path' has been modified.
-        ;; We check the length first for an instant O(1) fast-path, falling back
-        ;; to an O(N) `equal' check only if the length hasn't changed.
-        (let ((current-len (length load-path)))
-          (unless (and (= current-len compile-angel--locate-file-load-path-len)
-                       (equal load-path compile-angel--locate-file-load-path))
-            (clrhash compile-angel--locate-file-cache)
-            (setq compile-angel--locate-file-load-path-len current-len)
-            (setq compile-angel--locate-file-load-path (copy-sequence load-path))))
+     (if (not compile-angel-cache-locate-file)
+         (locate-file feature-or-file
+                      load-path
+                      (if nosuffix
+                          load-file-rep-suffixes
+                        compile-angel--el-file-extensions))
+       ;; Cache Invalidation: Safely check if `load-path' has been modified.
+       ;; We check the length first for an instant O(1) fast-path, falling back
+       ;; to an O(N) `equal' check only if the length hasn't changed.
+       (let ((current-len (length load-path)))
+         (unless (and (= current-len compile-angel--locate-file-load-path-len)
+                      (equal load-path compile-angel--locate-file-load-path))
+           (clrhash compile-angel--locate-file-cache)
+           (setq compile-angel--locate-file-load-path-len current-len)
+           (setq compile-angel--locate-file-load-path (copy-sequence load-path))))
 
-        ;; Cache Lookup
-        (let* ((cache-key (cons feature-or-file nosuffix))
-               (cached-result
-                (gethash cache-key compile-angel--locate-file-cache 'not-found)))
-          (if (not (eq cached-result 'not-found))
-              ;; Return the cached hit (even if it is `nil`)
-              cached-result
-            ;; Cache Miss: Perform the actual expensive disk lookup
-            (let ((result (locate-file feature-or-file
-                                       load-path
-                                       (if nosuffix
-                                           load-file-rep-suffixes
-                                         compile-angel--el-file-extensions))))
-              ;; Save the result (including nil for "negative caching")
-              (puthash cache-key result compile-angel--locate-file-cache)
-              result)))))))
+       ;; Cache Lookup
+       (let* ((cache-key (cons feature-or-file nosuffix))
+              (cached-result
+               (gethash cache-key compile-angel--locate-file-cache 'not-found)))
+         (if (not (eq cached-result 'not-found))
+             ;; Return the cached hit (even if it is `nil`)
+             cached-result
+           ;; Cache Miss: Perform the actual expensive disk lookup
+           (let ((result (locate-file feature-or-file
+                                      load-path
+                                      (if nosuffix
+                                          load-file-rep-suffixes
+                                        compile-angel--el-file-extensions))))
+             ;; Save the result (including nil for "negative caching")
+             (puthash cache-key result compile-angel--locate-file-cache)
+             result)))))))
 
 (defun compile-angel--guess-el-file (el-file
                                      &optional feature-symbol nosuffix)
@@ -1184,15 +1177,15 @@ resolved file path or nil if not found."
            (file-name-absolute-p el-file)
            (compile-angel--is-el-file el-file))
       (compile-angel--debug-message
-        "compile-angel--guess-el-file: File: %s" el-file)
+       "compile-angel--guess-el-file: File: %s" el-file)
       el-file)
 
      ;; Skip built-in features
      ((and feature-symbol
            (gethash feature-symbol compile-angel--builtin-features-table nil))
       (compile-angel--debug-message
-        "compile-angel--guess-el-file: SKIP (Built-in feature): %s"
-        feature-symbol)
+       "compile-angel--guess-el-file: SKIP (Built-in feature): %s"
+       feature-symbol)
       nil)
 
      ;; Experimental feature
@@ -1203,7 +1196,7 @@ resolved file path or nil if not found."
                         (compile-angel--feature-el-file-from-load-history
                          feature-name))))
         (compile-angel--debug-message
-          "compile-angel--guess-el-file: HIST: %s" el-file-from-history)
+         "compile-angel--guess-el-file: HIST: %s" el-file-from-history)
         el-file-from-history))
 
      ;; Locate feature or file
@@ -1211,8 +1204,8 @@ resolved file path or nil if not found."
                                  (or el-file feature-name) nosuffix)))
 
         (compile-angel--debug-message
-          "compile-angel--guess-el-file: %s: %s"
-          (if el-file "FILE" "FEATURE") (or el-file feature-name))
+         "compile-angel--guess-el-file: %s: %s"
+         (if el-file "FILE" "FEATURE") (or el-file feature-name))
         feature-file)))))
 
 (defun compile-angel--entry-point (el-file &optional feature nosuffix noerror)
@@ -1220,97 +1213,97 @@ resolved file path or nil if not found."
 The arguments EL-FILE, FEATURE, NOSUFFIX, NOERROR are the same arguments as the
 `load' function."
   (compile-angel--with-fast-file-ops
-    (when (or compile-angel-enable-byte-compile
-              compile-angel-enable-native-compile)
-      (let* ((feature-symbol (compile-angel--normalize-feature feature))
-             (el-file (compile-angel--guess-el-file
-                       el-file feature-symbol nosuffix))
-             ;; FIX: Canonicalize path for locking mechanisms
-             (el-file-truename (compile-angel--file-truename el-file)))
-        (compile-angel--with-increased-gc
-          (cond
-           ((not el-file)
-            (compile-angel--debug-message
-              "SKIP file (Returned a nil .el file): %s | %s" el-file feature))
+   (when (or compile-angel-enable-byte-compile
+             compile-angel-enable-native-compile)
+     (let* ((feature-symbol (compile-angel--normalize-feature feature))
+            (el-file (compile-angel--guess-el-file
+                      el-file feature-symbol nosuffix))
+            ;; FIX: Canonicalize path for locking mechanisms
+            (el-file-truename (compile-angel--file-truename el-file)))
+       (compile-angel--with-increased-gc
+        (cond
+         ((not el-file)
+          (compile-angel--debug-message
+           "SKIP file (Returned a nil .el file): %s | %s" el-file feature))
 
-           ((member el-file-truename compile-angel--currently-compiling)
-            (compile-angel--debug-message
-              "SKIP file - LEGACY (To prevent recursive compilation): %s | %s"
-              el-file feature))
+         ((member el-file-truename compile-angel--currently-compiling)
+          (compile-angel--debug-message
+           "SKIP file - LEGACY (To prevent recursive compilation): %s | %s"
+           el-file feature))
 
-           ;; Optimization: Check if we have already processed this file
-           ;; (compiled OR skipped) We treat
-           ;; `compile-angel--list-processed-files' as a "processed" cache.
-           ((and compile-angel-on-load-mode-compile-once
-                 (or (gethash el-file-truename compile-angel--list-processed-files)
-                     (when feature-symbol
-                       (gethash feature-symbol
-                                compile-angel--list-processed-features))))
-            (compile-angel--debug-message
-              "SKIP (In the skip hash list): %s | %s" el-file feature))
+         ;; Optimization: Check if we have already processed this file
+         ;; (compiled OR skipped) We treat
+         ;; `compile-angel--list-processed-files' as a "processed" cache.
+         ((and compile-angel-on-load-mode-compile-once
+               (or (gethash el-file-truename compile-angel--list-processed-files)
+                   (when feature-symbol
+                     (gethash feature-symbol
+                              compile-angel--list-processed-features))))
+          (compile-angel--debug-message
+           "SKIP (In the skip hash list): %s | %s" el-file feature))
 
-           ((and compile-angel--track-no-byte-compile-files
-                 (gethash el-file-truename
-                          compile-angel--no-byte-compile-files-list))
-            ;; Optimization: Negative Caching
-            ;; We're recording the "Skip" decision in future requests for the
-            ;; same file will trigger the fast-path check at the top of your
-            ;; cond block. This prevents compile-angel from re-running the
-            ;; expensive checks
-            (when compile-angel-on-load-mode-compile-once
-              (puthash el-file-truename t compile-angel--list-processed-files)
-              (when feature-symbol
-                (puthash feature-symbol t compile-angel--list-processed-features)))
+         ((and compile-angel--track-no-byte-compile-files
+               (gethash el-file-truename
+                        compile-angel--no-byte-compile-files-list))
+          ;; Optimization: Negative Caching
+          ;; We're recording the "Skip" decision in future requests for the
+          ;; same file will trigger the fast-path check at the top of your
+          ;; cond block. This prevents compile-angel from re-running the
+          ;; expensive checks
+          (when compile-angel-on-load-mode-compile-once
+            (puthash el-file-truename t compile-angel--list-processed-files)
+            (when feature-symbol
+              (puthash feature-symbol t compile-angel--list-processed-features)))
 
-            (compile-angel--debug-message
-              "Compilation ignored (in the no-byte-compile list): %s" el-file)
-            t)
+          (compile-angel--debug-message
+           "Compilation ignored (in the no-byte-compile list): %s" el-file)
+          t)
 
-           (t
-            (let ((decision (compile-angel--need-compilation-p el-file
-                                                               el-file-truename
-                                                               feature-symbol)))
-              (if (not decision)
-                  (progn
-                    ;; Optimization: Negative Caching
-                    ;; We're recording the "Skip" decision in future requests for
-                    ;; the same file will trigger the fast-path check at the top
-                    ;; of your cond block. This prevents compile-angel from
-                    ;; re-running the expensive checks
-                    (when compile-angel-on-load-mode-compile-once
-                      (puthash el-file-truename t
-                               compile-angel--list-processed-files)
-                      (when feature-symbol
-                        (puthash feature-symbol t
-                                 compile-angel--list-processed-features)))
-                    (compile-angel--debug-message
-                      "SKIP (Does not need compilation): %s | %s"
-                      el-file feature))
-                ;; There is a decision
-                (compile-angel--debug-message "COMPILATION ARGS: %s | %s"
-                                              el-file feature-symbol)
+         (t
+          (let ((decision (compile-angel--need-compilation-p el-file
+                                                             el-file-truename
+                                                             feature-symbol)))
+            (if (not decision)
+                (progn
+                  ;; Optimization: Negative Caching
+                  ;; We're recording the "Skip" decision in future requests for
+                  ;; the same file will trigger the fast-path check at the top
+                  ;; of your cond block. This prevents compile-angel from
+                  ;; re-running the expensive checks
+                  (when compile-angel-on-load-mode-compile-once
+                    (puthash el-file-truename t
+                             compile-angel--list-processed-files)
+                    (when feature-symbol
+                      (puthash feature-symbol t
+                               compile-angel--list-processed-features)))
+                  (compile-angel--debug-message
+                   "SKIP (Does not need compilation): %s | %s"
+                   el-file feature))
+              ;; There is a decision
+              (compile-angel--debug-message "COMPILATION ARGS: %s | %s"
+                                            el-file feature-symbol)
 
-                (let ((compile-angel--currently-compiling
-                       (cons el-file-truename
-                             compile-angel--currently-compiling))
-                      (do-byte (not (eq decision :native-comp)))
-                      (do-native (not (eq decision :byte-comp)))
-                      compilation-completed)
-                  (unwind-protect
-                      (progn
-                        (compile-angel--compile-elisp el-file
-                                                      noerror
-                                                      do-byte
-                                                      do-native)
-                        (setq compilation-completed t))
-                    ;; Add to the processed cache
-                    (when (and compilation-completed
-                               compile-angel-on-load-mode-compile-once)
-                      (puthash el-file-truename t
-                               compile-angel--list-processed-files)
-                      (when feature-symbol
-                        (puthash feature-symbol t
-                                 compile-angel--list-processed-features))))))))))))))
+              (let ((compile-angel--currently-compiling
+                     (cons el-file-truename
+                           compile-angel--currently-compiling))
+                    (do-byte (not (eq decision :native-comp)))
+                    (do-native (not (eq decision :byte-comp)))
+                    compilation-completed)
+                (unwind-protect
+                    (progn
+                      (compile-angel--compile-elisp el-file
+                                                    noerror
+                                                    do-byte
+                                                    do-native)
+                      (setq compilation-completed t))
+                  ;; Add to the processed cache
+                  (when (and compilation-completed
+                             compile-angel-on-load-mode-compile-once)
+                    (puthash el-file-truename t
+                             compile-angel--list-processed-files)
+                    (when feature-symbol
+                      (puthash feature-symbol t
+                               compile-angel--list-processed-features))))))))))))))
 
 (defun compile-angel--advice-before-require (feature
                                              &optional filename noerror)
@@ -1367,31 +1360,31 @@ EL-FILE, NOERROR, and NOSUFFIX are the same args as `load'."
            nosuffix
            noerror)))
     (compile-angel--debug-message
-      (concat "ISSUE: Wrong type passed to "
-              "compile-angel--advice-before-load %s (%s)")
-      el-file (type-of el-file))))
+     (concat "ISSUE: Wrong type passed to "
+             "compile-angel--advice-before-load %s (%s)")
+     el-file (type-of el-file))))
 
 (defun compile-angel--compile-load-history ()
   "Compile `load-history', which tracks all previously loaded files."
   (compile-angel--with-fast-file-ops
-    (let (;; Do not add loaded files to the list. Only features.
-          (compile-angel-native-compile-load nil)
-          (compile-angel-reload-compiled-version nil))
-      (dolist (entry load-history)
-        (when-let* ((fname (car entry))
-                    (el-file (compile-angel--normalize-el-file fname)))
-          (compile-angel--debug-message
-            "\n[TASK] compile-angel--compile-load-history: %s" el-file)
-          (compile-angel--entry-point el-file))))))
+   (let (;; Do not add loaded files to the list. Only features.
+         (compile-angel-native-compile-load nil)
+         (compile-angel-reload-compiled-version nil))
+     (dolist (entry load-history)
+       (when-let* ((fname (car entry))
+                   (el-file (compile-angel--normalize-el-file fname)))
+         (compile-angel--debug-message
+          "\n[TASK] compile-angel--compile-load-history: %s" el-file)
+         (compile-angel--entry-point el-file))))))
 
 (defun compile-angel--compile-loaded-features ()
   "Compile all loaded features that are in the `features' variable."
   (compile-angel--with-fast-file-ops
-    (dolist (feature features)
-      (compile-angel--debug-message
-        "\n[TASK] compile-angel--compile-loaded-features: %s" feature)
-      (let ((compile-angel--advice-before-require-ignore-using-featurep nil))
-        (compile-angel--entry-point nil feature)))))
+   (dolist (feature features)
+     (compile-angel--debug-message
+      "\n[TASK] compile-angel--compile-loaded-features: %s" feature)
+     (let ((compile-angel--advice-before-require-ignore-using-featurep nil))
+       (compile-angel--entry-point nil feature)))))
 
 (defun compile-angel--normalize-el-file (file)
   "Find the .el file corresponding to FILE.
@@ -1404,47 +1397,47 @@ The function iterates through the extensions in `load-file-rep-suffixes` to
 construct possible .el file paths. If a matching file exists, return its path;
 otherwise, return nil."
   (compile-angel--with-fast-file-ops
-    (cond
-     ((not file)
-      ;; (compile-angel--debug-message
-      ;;   "compile-angel--normalize-el-file: nil file")
-      nil)
+   (cond
+    ((not file)
+     ;; (compile-angel--debug-message
+     ;;   "compile-angel--normalize-el-file: nil file")
+     nil)
 
-     ((compile-angel--is-el-file file)
-      file)
+    ((compile-angel--is-el-file file)
+     file)
 
-     ((string-suffix-p ".elc" file)
-      (let ((el-file (let* ((base (file-name-sans-extension file)))
-                       (seq-some (lambda (suffix)
-                                   (let ((candidate (concat base ".el" suffix)))
-                                     ;; `file-exists-p' returns t for
-                                     ;; directories, named pipes, and sockets.
-                                     ;; If a user accidentally creates a
-                                     ;; directory named file.el or file.eln,
-                                     ;; `file-exists-p' would return t, leading
-                                     ;; to read or load errors when Emacs tries
-                                     ;; to parse a directory as Lisp code or
-                                     ;; compiled machine code.
-                                     (and (file-regular-p candidate)
-                                          ;; Return candidate
-                                          candidate)))
-                                 load-file-rep-suffixes))))
-        ;; (compile-angel--debug-message
-        ;;   "compile-angel--normalize-el-file: elc file: %s -> %s"
-        ;;   file el-file)
-        el-file))
+    ((string-suffix-p ".elc" file)
+     (let ((el-file (let* ((base (file-name-sans-extension file)))
+                      (seq-some (lambda (suffix)
+                                  (let ((candidate (concat base ".el" suffix)))
+                                    ;; `file-exists-p' returns t for
+                                    ;; directories, named pipes, and sockets.
+                                    ;; If a user accidentally creates a
+                                    ;; directory named file.el or file.eln,
+                                    ;; `file-exists-p' would return t, leading
+                                    ;; to read or load errors when Emacs tries
+                                    ;; to parse a directory as Lisp code or
+                                    ;; compiled machine code.
+                                    (and (file-regular-p candidate)
+                                         ;; Return candidate
+                                         candidate)))
+                                load-file-rep-suffixes))))
+       ;; (compile-angel--debug-message
+       ;;   "compile-angel--normalize-el-file: elc file: %s -> %s"
+       ;;   file el-file)
+       el-file))
 
-     (t
-      ;; (compile-angel--debug-message
-      ;;   "IGNORED: compile-angel--normalize-el-file: Not an .el or .elc: %s"
-      ;;   file)
-      nil))))
+    (t
+     ;; (compile-angel--debug-message
+     ;;   "IGNORED: compile-angel--normalize-el-file: Not an .el or .elc: %s"
+     ;;   file)
+     nil))))
 
 (defun compile-angel--hook-after-load-functions (file)
   "Compile FILE after load."
   (compile-angel--debug-message
-    "\n[TASK] compile-angel--hook-after-load-functions: %s"
-    file)
+   "\n[TASK] compile-angel--hook-after-load-functions: %s"
+   file)
   (let ((file (compile-angel--normalize-el-file file)))
     (when file
       (compile-angel--entry-point file))))
@@ -1460,7 +1453,7 @@ NEW-VALUE is the value of the variable."
     (when (memq operation '(set let unlet nil))
       (when (eq symbol 'load-file-rep-suffixes)
         (compile-angel--debug-message
-          "WATCHER: Update compile-angel--el-file-regexp: %s" new-value)
+         "WATCHER: Update compile-angel--el-file-regexp: %s" new-value)
         (setq compile-angel--el-file-extensions
               (mapcar (lambda (ext) (concat ".el" ext)) new-value))
         ;; `compile-angel--el-file-regexp' is the internal regular expression
@@ -1485,8 +1478,8 @@ NEW-VALUE is the value of the variable."
 
       (when (eq symbol 'compile-angel-excluded-path-suffixes)
         (compile-angel--debug-message
-          "WATCHER: Update compile-angel-excluded-path-suffixes: %s"
-          new-value)
+         "WATCHER: Update compile-angel-excluded-path-suffixes: %s"
+         new-value)
         (let ((path-suffixes-regexp nil))
           ;; Process `compile-angel-excluded-path-suffixes' to generate regular
           ;; expressions.
@@ -1531,7 +1524,7 @@ signaled by ORIG-FN is caught and displayed as a message."
           (apply orig-fn args)
         (error
          (compile-angel--debug-message
-           "Error: %s" (error-message-string err))
+          "Error: %s" (error-message-string err))
          nil))
     (apply orig-fn args)))
 
@@ -1597,20 +1590,20 @@ be JIT compiled."
                        (when (and (file-regular-p eln-file)
                                   (file-newer-than-file-p eln-file el-file))
                          (compile-angel--debug-message
-                           "Loading the natively compiled version of %s: %s"
-                           el-file eln-file)
+                          "Loading the natively compiled version of %s: %s"
+                          el-file eln-file)
 
                          (condition-case err
                              (progn
                                (native-elisp-load eln-file t)
                                (compile-angel--debug-message
-                                 "SUCCESS: `native-elisp-load': %s"
-                                 eln-file))
+                                "SUCCESS: `native-elisp-load': %s"
+                                eln-file))
                            (error
                             (compile-angel--debug-message
-                              "ERROR: `native-elisp-load': %s: %s"
-                              eln-file
-                              (error-message-string err))))))
+                             "ERROR: `native-elisp-load': %s: %s"
+                             eln-file
+                             (error-message-string err))))))
                      compile-angel--reload-after-native-compile)
           (clrhash compile-angel--reload-after-native-compile))))
 
@@ -1620,8 +1613,8 @@ be JIT compiled."
         (unwind-protect
             (maphash (lambda (el-file _value)
                        (compile-angel--debug-message
-                         "Checking if Emacs really JIT Native-Compiled: %s"
-                         el-file)
+                        "Checking if Emacs really JIT Native-Compiled: %s"
+                        el-file)
                        (compile-angel--native-compile-maybe el-file))
                      compile-angel--list-jit-native-compiled-files)
           (clrhash compile-angel--list-jit-native-compiled-files))))))
@@ -1643,7 +1636,7 @@ be JIT compiled."
     (dolist (entry load-history)
       (when-let* ((fname (compile-angel--normalize-el-file (car entry))))
         (compile-angel--debug-message
-          "compile-angel--get-list-non-native-compiled: ADD: %s" fname)
+         "compile-angel--get-list-non-native-compiled: ADD: %s" fname)
         (puthash (compile-angel--file-truename fname) t list-el-files)))
 
     ;; Collect .el files from features
@@ -1654,8 +1647,8 @@ be JIT compiled."
             (when-let* ((feature-el-file (compile-angel--guess-el-file
                                           nil feature-symbol)))
               (compile-angel--debug-message
-                "compile-angel--get-list-non-native-compiled: ADD: %s"
-                feature-el-file)
+               "compile-angel--get-list-non-native-compiled: ADD: %s"
+               feature-el-file)
               (puthash (compile-angel--file-truename feature-el-file)
                        t list-el-files))))))
 
@@ -1665,8 +1658,8 @@ be JIT compiled."
        (if (compile-angel--report-needs-native-compile-p el-file)
            (push el-file result)
          (compile-angel--debug-message
-           "compile-angel--get-list-non-native-compiled: UP TO DATE: %s (%s)"
-           el-file (type-of el-file))))
+          "compile-angel--get-list-non-native-compiled: UP TO DATE: %s (%s)"
+          el-file (type-of el-file))))
      list-el-files)
 
     result))
