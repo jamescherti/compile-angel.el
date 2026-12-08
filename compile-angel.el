@@ -1,4 +1,4 @@
-;;; compile-angel.el --- Automatically Compile Elisp files (auto-compile alternative) -*- lexical-binding: t; -*-
+;;; compile-angel.el --- Auto-compile Elisp files -*- lexical-binding: t; -*-
 
 ;; Copyright (C) 2024-2026 James Cherti | https://www.jamescherti.com/contact/
 
